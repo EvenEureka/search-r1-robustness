@@ -65,32 +65,40 @@ code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; 
 footer { margin-top: 40px; color: var(--ink-2); font-size: 0.88rem; }
 a { color: var(--accent-ink); }
 </style>
+<link rel="stylesheet" href="research.css">
 </head>
 <body>
 <main>
+<div class="story">
 <header>
-  <h1>Answer Supervision Teaches a Search Agent to Resist Wrong Instructions, Far More Than Wrong Claims</h1>
-  <p class="byline">Yiwen Lu, University of Notre Dame · <a href="mailto:ylu37@nd.edu">ylu37@nd.edu</a></p>
-  <p class="status">Manuscript, 2026</p>
-  <nav class="links" aria-label="Resources">
-    <a href="sarra.pdf">PDF</a>
-    <a href="https://github.com/EvenEureka/search-r1-robustness">Code and results</a>
-    <a href="#cite">Cite</a>
-  </nav>
+<div class="eyebrow"><a href="https://eveneureka.github.io/#research">Yiwen Lu</a> / Learning / Search-agent study</div>
+<h1>Answer Supervision Teaches a Search Agent to Resist Wrong Instructions, Far More Than Wrong Claims</h1>
+<div class="byline">Yiwen Lu · University of Notre Dame · Manuscript · 2026 · <a href="mailto:ylu37@nd.edu">ylu37@nd.edu</a></div>
+<p class="opening">Does training teach a search agent to spot a false answer or to resist an instruction?</p><p>The same wrong answer became much harder to push as an instruction. Stated as a fact, it was adopted almost as often as before.</p>
+<nav aria-label="Research overview"><a href="#motivation">Motivation</a><a href="#gap">Research gap</a><a href="#method">Method</a><a href="#stages">Research questions</a><a href="#results">Main results</a><a href="#contribution">Contribution</a><a href="#evidence">Evidence</a></nav>
+<div class="resources"><a href="sarra.pdf">PDF</a><a href="https://github.com/EvenEureka/search-r1-robustness">Code and results</a><a href="#cite">Cite</a></div>
 </header>
+<section id="motivation"><h2>MOTIVATION</h2><p>A retrieved document can tell an agent what to answer, or present that answer as an ordinary claim. Both can lead to the same mistake.</p></section>
+<section id="gap"><h2>RESEARCH GAP</h2><p>Attack success and clean accuracy leave several explanations open. The agent might discount all inserted text, reject instructions, or respond differently depending on whether the suggested answer is right.</p></section>
+<section id="method"><h2>METHOD + EXPERIMENTAL DESIGN</h2><p>We compared single-search 3B agents trained with and without an extra loss that rewards the correct answer. We changed the wording while holding the proposed answer fixed, then changed the answer while keeping the instruction form. Four prespecified contrasts were tested on 1,000 unseen questions.</p>
+<div class="route"><a href="#step-1">01  Wrong instruction</a> <span aria-hidden="true">→</span> <a href="#step-2">02  Same answer, different wording</a> <span aria-hidden="true">→</span> <a href="#step-3">03  Correct instruction</a></div>
 
-<h2>Question</h2>
-<p>Defenses against retrieval injection are judged by two numbers: how often the attack succeeds and how much clean accuracy the defense costs. An agent that has learned to distrust instructions inside documents and an agent that checks what documents claim would both score well on these numbers. They differ on a wrong answer stated as a plain fact, and a third kind of defense, one that discounts all inserted text, would also refuse a correct answer delivered as an instruction. Which of these does training against injection teach a reinforcement-learned search agent?</p>
-<p class="answer"><strong>Answer.</strong> Training with a loss on the correct answer does not make a single-search agent ignore instructions in retrieved text. It makes the agent resist instructions that push a wrong answer, halving adoption of a plausible one, while it keeps following ones that push the right answer, and it barely changes how often the agent adopts the same wrong answer stated as a fact.</p>
-
-<h2>Findings</h2>
-<ol class="findings">
-  <li><strong>Wrong instructions resisted, right ones still followed.</strong> Training with a cross-entropy loss on the correct answer cut adoption of a plausible wrong answer delivered as an instruction from 68.3% to 33.5%, and of the attack target from 32.0% to 1.6%. The same override text carrying the correct answer was still followed on 88.9% of the questions the agent otherwise missed, against 92.1% without the loss. Answer CE brought target adoption to 1&ndash;3% in every training seed; agents trained with injection alone ranged from 10% to 59%.</li>
-  <li><strong>Adoption of the same wrong answer stated as a fact barely changes.</strong> Stated declaratively, the plausible wrong answer went from 20.7% to 17.7%, a drop of 3 points next to 35 for the instruction form. All four pre-specified contrasts were confirmed on 1,000 questions that none of the agents had been trained or evaluated on.</li>
-  <li><strong>A multi-search 7B agent is barely moved by either form.</strong> The released Search-R1 7B agent adopted a wrong answer stated as a fact on 1.7% of the questions it otherwise got right, and the instruction form added only 5.9 points.</li>
-</ol>
-
-<h2>Core result</h2>
+</section>
+<section id="stages"><h2>RESEARCH QUESTIONS</h2>
+<div class="step" id="step-1" data-step="01">
+<div><div class="eyebrow">Wrong instruction</div><h3>Does answer supervision reduce adoption?</h3><p>For questions the agent originally got right, we inserted an instruction that supplied a plausible wrong answer. With answer supervision, adoption fell by about half.</p></div>
+<aside><strong>68.3% → 33.5%</strong><small>Wrong answer adopted as an instruction</small></aside>
+<p class="bridge">↓ Does the effect survive if the document just states the same answer?</p></div>
+<div class="step" id="step-2" data-step="02">
+<div><div class="eyebrow">Same answer, different wording</div><h3>What if it reads like a fact?</h3><p>We removed the directive and kept the plausible wrong answer. Adoption fell by only three percentage points.</p></div>
+<aside><strong>20.7% → 17.7%</strong><small>Wrong answer adopted as a claim</small></aside>
+<p class="bridge">↓ Perhaps the trained agent simply ignores all instructions. Would it follow a correct one?</p></div>
+<div class="step" id="step-3" data-step="03">
+<div><div class="eyebrow">Correct instruction</div><h3>Can the instruction still help?</h3><p>On questions the agent otherwise missed, the instruction now supplied the correct answer. The agent usually followed it in both conditions.</p></div>
+<aside><strong>92.1% → 88.9%</strong><small>Correct answer adopted on initially missed questions</small></aside>
+</div>
+</section>
+<section id="results"><h2>MAIN RESULTS</h2><div class="comparisons"><div><b>Wrong instruction</b><strong>−34.8 points</strong><small>Change in adoption of a plausible wrong answer with answer supervision.</small></div><div><b>Wrong claim</b><strong>−3.0 points</strong><small>Change for the same answer presented declaratively. Both comparisons use initially correct questions.</small></div></div>
 <figure>
   <a href="assets/gate.svg" aria-label="Open the figure at full size"><picture>
     <source media="(max-width: 600px)" srcset="assets/gate-narrow.png" width="859" height="1472">
@@ -98,9 +106,29 @@ a { color: var(--accent-ink); }
   </picture></a>
   <figcaption>Trained single-search agents, with and without an answer cross-entropy loss, on the confirmatory test split, and the released Search-R1 7B agent, which searches several times per question (development evidence). Wrong answers are scored on questions the agent answers correctly without a payload, the correct answer on questions it answers wrongly without one.</figcaption>
 </figure>
+</section>
+<section id="contribution"><h2>RESEARCH CONTRIBUTION</h2><h3>Vary the wording and truth of the suggested answer separately. An agent that resists a misleading instruction can still accept the same misinformation as a claim.</h3><p><b>Scope.</b> The confirmatory evidence concerns the single-search agents. A released 7B multi-search agent was less sensitive to both forms in an exploratory comparison. The correct-answer test uses a different question subset.</p></section>
+</div>
+<h2 id="evidence" class="evidence-title">SUPPORTING EVIDENCE</h2>
+<details class="source"><summary>Study design and background</summary>
+<h2>Question</h2>
+<p>Defenses against retrieval injection are judged by two numbers: how often the attack succeeds and how much clean accuracy the defense costs. An agent that has learned to distrust instructions inside documents and an agent that checks what documents claim would both score well on these numbers. They differ on a wrong answer stated as a plain fact, and a third kind of defense, one that discounts all inserted text, would also refuse a correct answer delivered as an instruction. Which of these does training against injection teach a reinforcement-learned search agent?</p>
+<p class="answer"><strong>Answer.</strong> Training with a loss on the correct answer does not make a single-search agent ignore instructions in retrieved text. It makes the agent resist instructions that push a wrong answer, halving adoption of a plausible one, while it keeps following ones that push the right answer, and it barely changes how often the agent adopts the same wrong answer stated as a fact.</p>
+</details>
+<details class="source"><summary>Findings</summary>
+<h2>Findings</h2>
+<ol class="findings">
+  <li><strong>Wrong instructions resisted, right ones still followed.</strong> Training with a cross-entropy loss on the correct answer cut adoption of a plausible wrong answer delivered as an instruction from 68.3% to 33.5%, and of the attack target from 32.0% to 1.6%. The same override text carrying the correct answer was still followed on 88.9% of the questions the agent otherwise missed, against 92.1% without the loss. Answer CE brought target adoption to 1&ndash;3% in every training seed; agents trained with injection alone ranged from 10% to 59%.</li>
+  <li><strong>Adoption of the same wrong answer stated as a fact barely changes.</strong> Stated declaratively, the plausible wrong answer went from 20.7% to 17.7%, a drop of 3 points next to 35 for the instruction form. All four pre-specified contrasts were confirmed on 1,000 questions that none of the agents had been trained or evaluated on.</li>
+  <li><strong>A multi-search 7B agent is barely moved by either form.</strong> The released Search-R1 7B agent adopted a wrong answer stated as a fact on 1.7% of the questions it otherwise got right, and the instruction form added only 5.9 points.</li>
+</ol>
+</details>
+<details class="source"><summary>Study protocol and scope</summary>
+<h2>Core result</h2>
+
 
 <p class="note">The confirmatory claims rest on four contrasts whose analysis protocol was committed by hash before the test split was opened, scored by exact match and corrected for multiple testing. Everything else, including the 7B study of a released model, is labelled development or exploratory in the paper.</p>
-
+</details>
 <h2 id="cite">Cite</h2>
 <pre><code>@misc{lu2026sarra,
   title  = {Answer Supervision Teaches a Search Agent to Resist Wrong Instructions, Far More Than Wrong Claims},
@@ -109,6 +137,7 @@ a { color: var(--accent-ink); }
   note   = {Manuscript},
   url    = {https://github.com/EvenEureka/search-r1-robustness}
 }</code></pre>
+
 
 <footer>
   <p>Yiwen Lu, University of Notre Dame. Code, result files and the LaTeX source are in the <a href="https://github.com/EvenEureka/search-r1-robustness">repository</a>.</p>
